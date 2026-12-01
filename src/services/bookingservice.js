@@ -10,6 +10,7 @@ const bookingRepository = new BookingRepository();
 
 async function createBooking(data) {
   let transaction;
+  let seatsReserved = false;
 
   try {
     const noOfSeats = Number(data.noOfSeats);
@@ -38,6 +39,7 @@ async function createBooking(data) {
         dec: true
       }
     );
+    seatsReserved = true;
 
     const totalbookingcost = data.noOfSeats * flightData.price;
     console.log("totalbookingcost", totalbookingcost);
@@ -49,8 +51,41 @@ async function createBooking(data) {
     return bookingFlight;
   } catch (error) {
     console.log("error in booking service", error);
+    let rollbackError;
     if (transaction) {
-      await transaction.rollback();
+      try {
+        await transaction.rollback();
+      } catch (error) {
+        rollbackError = error;
+        console.error("booking transaction rollback failed", error);
+      }
+    }
+
+    let compensationError;
+    if (seatsReserved) {
+      try {
+        await axios.patch(
+          `http://localhost:3000/api/v1/flights/${data.flightId}/seats`,
+          {
+            seats: Number(data.noOfSeats),
+            dec: false
+          }
+        );
+      } catch (error) {
+        compensationError = error;
+        console.error("failed to restore reserved flight seats", {
+          flightId: data.flightId,
+          seats: Number(data.noOfSeats),
+          error: error.message
+        });
+      }
+    }
+
+    if (rollbackError || compensationError) {
+      throw new AppError(
+        `Booking failed and cleanup was incomplete. Verify booking and flight ${data.flightId} seat count.`,
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
     }
     if (error instanceof AppError) {
       throw error;
