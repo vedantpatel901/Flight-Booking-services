@@ -18,7 +18,7 @@ async function createBooking(data) {
     const flightResponse = await axios.get(
       `http://localhost:3000/api/v1/flights/${data.flightId}`
     );
-    const flightData = flightResponse.data.data;
+    const flightData = flightResponse.data.data; // from the flight service we are getting flightid , flightname, departuretime, arrival time, total seats, price, createdAt, updatedAt
 
     if (!flightData) {
       throw new AppError("flight not found", StatusCodes.NOT_FOUND);
@@ -67,7 +67,8 @@ async function makePayment(data) {
   let committed = false;
 
   try {
-    const bookingDetails = await bookingRepository.getdatabypk(data.bookingId, transaction);
+    const bookingDetails = await bookingRepository.getdatabypk(data.bookingId, transaction); // this is a function which will get the booking details by primary key
+    console.log("bookingDetails", bookingDetails);
 
     if (bookingDetails.status === BookingStatus.Cancelled) {
       throw new AppError("The booking is already cancelled", StatusCodes.BAD_REQUEST);
