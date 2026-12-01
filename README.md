@@ -1,0 +1,106 @@
+# 🎟️ Airline Booking System: Booking Service
+
+The booking half of my Airline Booking System. It creates bookings, checks payments, and cancels or expires unpaid bookings. It talks to the [Flight Service](https://github.com/vedantpatel901/airline-booking-system-backend) over REST to read flight details and to reserve or release seats.
+
+**Tech stack:** Node.js, Express.js, MySQL, Sequelize ORM, Axios, cron, Winston (logging)
+
+---
+
+## 🔁 How a booking works
+
+```mermaid
+sequenceDiagram
+    participant U as Client
+    participant B as Booking Service
+    participant F as Flight Service
+    U->>B: POST /booking (flightId, userId, noOfSeats)
+    B->>F: GET /flights/:id
+    F-->>B: price, totalSeats
+    B->>B: check seats available
+    B->>F: PATCH /flights/:id/seats (dec: true)
+    B->>B: save booking, status INITIATED, inside a DB transaction
+    B-->>U: booking created
+    U->>B: POST /booking/makepayment (bookingId, userId, totalCost)
+    B->>B: validate and mark BOOKED
+    B-->>U: booking confirmed
+```
+
+If the user does not pay within **5 minutes**, a cron job cancels the booking and gives the seats back to the flight.
+
+---
+
+## ✨ Features
+
+- Create a booking: checks the flight exists, checks seats are available, calculates total cost, reserves seats on the Flight Service
+- Database transactions with commit and rollback for booking and payment steps
+- Payment check (simulated) before confirming. It rejects the payment if:
+  - the booking is already cancelled or already booked
+  - the booking is older than 5 minutes
+  - the total cost does not match
+  - the user is not the owner of the booking
+- Booking cancellation that restores seats on the Flight Service
+- Cron job that cancels bookings left unpaid for more than 5 minutes
+- Centralised error handling with `AppError` and HTTP status codes
+
+---
+
+## 🔌 API Endpoints
+
+Base URL: `http://localhost:<PORT>/api/v1`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/info` | Health check |
+| POST | `/booking` | Create a booking |
+| POST | `/booking/makepayment` | Pay for a booking |
+
+**Create booking body:**
+```json
+{ "flightId": 1, "userId": 1, "noOfSeats": 2 }
+```
+
+**Make payment body:**
+```json
+{ "bookingId": 1, "userId": 1, "totalCost": 12000 }
+```
+
+---
+
+## ⚙️ Run Locally
+
+**Prerequisites:** Node.js 18+, MySQL, the [Flight Service](https://github.com/vedantpatel901/airline-booking-system-backend) running on port 3000
+
+```bash
+git clone https://github.com/vedantpatel901/Flight-Booking-services.git
+cd Flight-Booking-services
+npm install
+```
+
+1. Create a `.env` file with a `PORT` that is **different from 3000** (the Flight Service uses 3000).
+2. Create `src/config/config.json` (git-ignored) with your MySQL details, the same format as in the Flight Service README.
+3. Run migrations:
+```bash
+npx sequelize db:migrate
+```
+4. Start the server:
+```bash
+npm run dev
+```
+
+---
+
+## 📌 Status and Known Limitations
+
+| Area | Status |
+|---|---|
+| Create booking, payment check, cancel, auto-expiry | ✅ Done |
+| Real payment gateway | ⏳ Not yet (payment is a simulated check) |
+| User authentication | ⏳ Not yet |
+| Flight Service URL | ⏳ Currently hard-coded to `localhost:3000`; moving it to an environment variable |
+| Automated tests | ⏳ Not yet |
+
+---
+
+## 👤 Author
+
+**Vedant Patel**: [LinkedIn](https://www.linkedin.com/in/vedant-patel-078445312) · [GitHub](https://github.com/vedantpatel901) · vedantpatel3259@gmail.com
