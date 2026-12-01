@@ -7,3 +7,4 @@ src/config/config.js
 *.local
 combine.log
 
+src.zip
