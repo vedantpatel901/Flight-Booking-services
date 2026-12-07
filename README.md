@@ -25,7 +25,7 @@ sequenceDiagram
     B-->>U: booking confirmed
 ```
 
-If the user does not pay within **5 minutes**, a cron job cancels the booking and gives the seats back to the flight.
+If the user does not pay within **5 minutes**, a cron job checks for expired bookings every minute, cancels them, and gives the seats back to the flight.
 
 ---
 
@@ -76,7 +76,7 @@ cd Flight-Booking-services
 npm install
 ```
 
-1. Create a `.env` file with a `PORT` that is **different from 3000** (the Flight Service uses 3000).
+1. Copy `.env.example` to `.env`. Set `PORT` to a value **different from 3000** (the Flight Service uses 3000), and set `FLIGHT_SERVICE_URL` to the Flight Service base URL.
 2. Create `src/config/config.json` (git-ignored) with your MySQL details, the same format as in the Flight Service README.
 3. Run migrations:
 ```bash
@@ -96,7 +96,7 @@ npm run dev
 | Create booking, payment check, cancel, auto-expiry | ✅ Done |
 | Real payment gateway | ⏳ Not yet (payment is a simulated check) |
 | User authentication | ⏳ Not yet |
-| Flight Service URL | ⏳ Currently hard-coded to `localhost:3000`; moving it to an environment variable |
+| Flight Service URL | ✅ Configured with `FLIGHT_SERVICE_URL` (defaults to `http://localhost:3000` for local development) |
 | Automated tests | ⏳ Not yet |
 
 ---

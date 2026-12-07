@@ -2,8 +2,9 @@ const axios = require('axios');
 const db = require('../models');
 const AppError = require('../utils/errors/app-error');
 const { StatusCodes } = require('http-status-codes');
-const BookingRepository = require('../respositories/booking-repository');
+const BookingRepository = require('../repositories/booking-repository');
 const { BookingStatus } = require('../utils/common/enums');
+const { FLIGHT_SERVICE_URL } = require('../config/server-config');
 
 
 const bookingRepository = new BookingRepository();
@@ -17,7 +18,7 @@ async function createBooking(data) {
     transaction = await db.sequelize.transaction();
 
     const flightResponse = await axios.get(
-      `http://localhost:3000/api/v1/flights/${data.flightId}`
+      `${FLIGHT_SERVICE_URL}/api/v1/flights/${data.flightId}`
     );
     const flightData = flightResponse.data.data; // from the flight service we are getting flightid , flightname, departuretime, arrival time, total seats, price, createdAt, updatedAt
 
@@ -33,7 +34,7 @@ async function createBooking(data) {
     }
 
     await axios.patch(
-      `http://localhost:3000/api/v1/flights/${data.flightId}/seats`,
+      `${FLIGHT_SERVICE_URL}/api/v1/flights/${data.flightId}/seats`,
       {
         seats: noOfSeats,
         dec: true
@@ -65,7 +66,7 @@ async function createBooking(data) {
     if (seatsReserved) {
       try {
         await axios.patch(
-          `http://localhost:3000/api/v1/flights/${data.flightId}/seats`,
+          `${FLIGHT_SERVICE_URL}/api/v1/flights/${data.flightId}/seats`,
           {
             seats: Number(data.noOfSeats),
             dec: false
@@ -109,12 +110,16 @@ async function makePayment(data) {
       throw new AppError("The booking is already cancelled", StatusCodes.BAD_REQUEST);
     }
 
+    if (bookingDetails.status === BookingStatus.Booked) {
+      throw new AppError("The booking is already booked", StatusCodes.BAD_REQUEST);
+    }
+
     const bookingTime = new Date(bookingDetails.createdAt);
     const currentTime = new Date();
 
     if (currentTime - bookingTime > 300000) {
       await axios.patch(
-        `http://localhost:3000/api/v1/flights/${bookingDetails.flightId}/seats`,
+        `${FLIGHT_SERVICE_URL}/api/v1/flights/${bookingDetails.flightId}/seats`,
         {
           seats: bookingDetails.noOfSeats,
           dec: false
@@ -132,9 +137,6 @@ async function makePayment(data) {
 
     if (Number(bookingDetails.totalCost) !== Number(data.totalCost)) {
       throw new AppError("Total cost is not correct", StatusCodes.BAD_REQUEST);
-    }
-    if (bookingDetails.status === BookingStatus.Booked) {
-      throw new AppError("The booking is already booked", StatusCodes.BAD_REQUEST);
     }
     if (Number(bookingDetails.userId) !== Number(data.userId)) {
       console.log("bookingDetails.userId", bookingDetails.userId);
@@ -168,7 +170,7 @@ async function cancelBooking(bookingId) {
       return bookingDetails;
     }
     await axios.patch(
-      `http://localhost:3000/api/v1/flights/${bookingDetails.flightId}/seats`,
+      `${FLIGHT_SERVICE_URL}/api/v1/flights/${bookingDetails.flightId}/seats`,
       {
         seats: bookingDetails.noOfSeats,
         dec: false
