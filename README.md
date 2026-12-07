@@ -76,16 +76,17 @@ cd Flight-Booking-services
 npm install
 ```
 
-1. Copy `.env.example` to `.env`. Set `PORT` to a value **different from 3000** (the Flight Service uses 3000), and set `FLIGHT_SERVICE_URL` to the Flight Service base URL.
-2. Create `src/config/config.json` (git-ignored) with your MySQL details, the same format as in the Flight Service README.
-3. Run migrations:
+1. Copy `.env.example` to `.env` and set `PORT`, `FLIGHT_SERVICE_URL`, and your MySQL `DB_*` values.
+2. Run database migrations:
 ```bash
-npx sequelize db:migrate
+npm run db:migrate
 ```
-4. Start the server:
+3. Start the service:
 ```bash
-npm run dev
+npm start
 ```
+
+For development with automatic restarts, run `npm run dev`. In production, provide the environment variables through your hosting environment rather than committing `.env` or database credentials.
 
 ---
 
