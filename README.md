@@ -46,7 +46,8 @@ If the user does not pay within **5 minutes**, a cron job checks for expired boo
 
 ## 🔌 API Endpoints
 
-Base URL: `http://localhost:<PORT>/api/v1`
+- **Local base URL:** `http://localhost:<PORT>/api/v1`
+- **Production base URL:** `https://flight-booking-services.onrender.com/api/v1`
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -73,6 +74,18 @@ Content-Type: application/json
 
 { "bookingId": 1, "userId": 1, "totalCost": 12000 }
 ```
+
+---
+
+## 🚀 Production Deployment
+
+The service is deployed on Render: [https://flight-booking-services.onrender.com](https://flight-booking-services.onrender.com).
+
+- **Health check URL:** [https://flight-booking-services.onrender.com/api/v1/info](https://flight-booking-services.onrender.com/api/v1/info)
+- **Database:** TiDB Cloud
+- Configure the Render health check path as `/api/v1/info`.
+- Set the database connection variables (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`) in Render using the values provided by TiDB Cloud. Set `TIDB_ENABLE_SSL=true` for the production TLS connection.
+- Use the `PORT` provided by Render for the web service; `DB_PORT` is the separate TiDB database port.
 
 ---
 
