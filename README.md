@@ -64,6 +64,16 @@ Base URL: `http://localhost:<PORT>/api/v1`
 { "bookingId": 1, "userId": 1, "totalCost": 12000 }
 ```
 
+Send the required `x-idempotency-key` header with each payment, using a new value for every payment. These keys are stored in memory and reset when the server restarts.
+
+```http
+POST /api/v1/booking/makepayment
+x-idempotency-key: pay-001
+Content-Type: application/json
+
+{ "bookingId": 1, "userId": 1, "totalCost": 12000 }
+```
+
 ---
 
 ## ⚙️ Run Locally
@@ -76,7 +86,7 @@ cd Flight-Booking-services
 npm install
 ```
 
-1. Copy `.env.example` to `.env` and set `PORT`, `FLIGHT_SERVICE_URL`, and your MySQL `DB_*` values.
+1. Copy `.env.example` to `.env` and set `PORT`, `FLIGHT_SERVICE_URL`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. For production, set `TIDB_ENABLE_SSL=true`; the production database connection requires this setting and uses TLS.
 2. Run database migrations:
 ```bash
 npm run db:migrate
